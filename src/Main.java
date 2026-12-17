@@ -1,26 +1,30 @@
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.sql.*;
 
 void main() throws IOException {
 
-   BufferedReader reader = new BufferedReader(new FileReader("students.csv"));
+   BufferedReader reader = new BufferedReader(new FileReader("src/students.csv"));
 
    StringBuilder sb = new StringBuilder();
    String line;
    int sum = 0;
 
-    String url = "jdbc:mysql://localhost:3306/students";
+    String url = "jdbc:mysql://localhost:3306/studenti";
     String user = "root";
-    String password = "root";
-    String insertSql = "INSERT INTO students VALUES (jmeno, vek, trida) VALUES (?, ?, ?)";
+    String password = "";
+    String insertSql = "INSERT INTO studenti (jmeno, vek, trida) VALUES (?, ?, ?)";
 
     try(Connection conn = DriverManager.getConnection(url,user,password);) {
+
+        String delete = "TRUNCATE TABLE studenti";
+        PreparedStatement stmt = conn.prepareStatement(delete);
+        stmt.executeUpdate();
+
         PreparedStatement pstmt = conn.prepareStatement(insertSql);
         System.out.println("Připojení bylo úspěšné");
         System.out.println("-------------------------");
         System.out.println("");
+
+
 
         reader.readLine();
         while ((line = reader.readLine()) != null) {
@@ -34,6 +38,17 @@ void main() throws IOException {
             pstmt.addBatch();
         }
         pstmt.executeBatch();
+
+        String sql = "SELECT * FROM studenti ORDER BY vek DESC";
+        PreparedStatement pstmt1 = conn.prepareStatement(sql);
+        ResultSet rs = pstmt1.executeQuery();
+        while (rs.next()) {
+            String jmeno = rs.getString("jmeno");
+            int vek = rs.getInt("vek");
+            String trida = rs.getString("trida");
+
+            System.out.println(jmeno + " " + vek + " " + trida);
+        }
     } catch (SQLException e) {
         e.printStackTrace();
         }
